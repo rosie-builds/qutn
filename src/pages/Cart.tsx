@@ -60,8 +60,11 @@ export default function Cart() {
               {cart.map((l) => (
                 <div className="line" key={l.id}>
                   <Link to={`/product/${l.slug}`}><img src={imgSrc(l.image)} alt="" /></Link>
-                  <div>
-                    <div className="line__name">{lang === 'ar' ? l.name_ar : l.name_en}</div>
+                  <div className="line__body">
+                    <div className="line__top">
+                      <span className="line__name">{lang === 'ar' ? l.name_ar : l.name_en}</span>
+                      <span className="line__price">{money(l.price * l.qty)}</span>
+                    </div>
                     <div className="line__meta">{l.color} · {l.size} · {lang === 'ar' ? l.material_ar : l.material_en}</div>
                     <div className="line__foot">
                       <div className="stepper" style={{ height: 34 }}>
@@ -72,16 +75,15 @@ export default function Cart() {
                       <button className="line__rm" onClick={() => removeLine(l.id)}>{t('cart.remove')}</button>
                     </div>
                   </div>
-                  <div className="line__price">{money(l.price * l.qty)}</div>
                 </div>
               ))}
             </div>
             <aside className="summary">
               <h2>{t('cart.summary')}</h2>
               <div className="shipbar"><i style={{ width: `${pct}%` }} /></div>
-              <div className="shipnote">
-                {remaining > 0 ? `${t('cart.freeShipLeft')} ${money(remaining)} ${t('cart.freeShipLeft2')}` : t('cart.freeShip')}
-              </div>
+              {remaining > 0 && (
+                <div className="shipnote">{`${t('cart.freeShipLeft')} ${money(remaining)} ${t('cart.freeShipLeft2')}`}</div>
+              )}
               <div style={{ marginTop: 14 }}>
                 <div className="srow"><span>{t('cart.subtotal')}</span><span className="v">{money(subtotal)}</span></div>
                 <div className="srow"><span>{t('cart.shipping')}</span><span className="v">{shipping === 0 ? t('cart.freeShip') : money(shipping)}</span></div>

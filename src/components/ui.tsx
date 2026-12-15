@@ -24,6 +24,9 @@ export const Icon = {
   Plus: () => (<svg viewBox="0 0 24 24" {...S}><path d="M12 5v14M5 12h14" /></svg>),
   Minus: () => (<svg viewBox="0 0 24 24" {...S}><path d="M5 12h14" /></svg>),
   Bag: () => (<svg viewBox="0 0 24 24" {...S}><path d="M6 8h12l-1 12H7L6 8Z" /><path d="M9.5 8V6.6a2.5 2.5 0 0 1 5 0V8" /></svg>),
+  CartFill: () => (<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 6.5h13.1l-1.6 8.2a2 2 0 0 1-2 1.6H9.4a2 2 0 0 1-2-1.6L6 3.9H3.2V2h3.3a1 1 0 0 1 1 .8l.7 3.7Zm1.3 12.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2Zm9.4 0a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2Z"/></svg>),
+  Filter: () => (<svg viewBox="0 0 24 24" {...S}><path d="M4 7h16M7 12h10M10 17h4" /></svg>),
+  Flame: () => (<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2c.6 3-1.2 4.3-2.4 5.6C9.2 9 7.6 10.5 7.6 13.4A5.7 5.7 0 0 0 13 19a5.6 5.6 0 0 0 5.6-5.6c0-2.2-1-3.6-2-5-.3 1-.9 1.7-1.6 2 .3-2.6-.4-6.3-2-8.4Z"/></svg>),
   Spark: () => (<svg viewBox="0 0 24 24" {...S}><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.5 6.5l3 3M14.5 14.5l3 3M17.5 6.5l-3 3M9.5 14.5l-3 3" /></svg>),
 }
 
@@ -55,12 +58,17 @@ export function Header() {
 
   return (
     <>
-      <div className="announce"><span>{t('announce.bar')}</span></div>
       <header className="header">
         <div className="shell header__inner">
           <Link to="/" className="brand" aria-label="QUTN">
-            <span className="brand__mark">{t('brand.name')}</span>
-            <span className="brand__latin">QUTN · CAIRO</span>
+            <span className="brand__ico" aria-hidden>
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M16 27V15" /><path d="M16 15c-4.6 0-8-2.7-8-6.2C8 5.6 11.4 3 16 3s8 2.6 8 5.8c0 3.5-3.4 6.2-8 6.2Z" fill="currentColor" fillOpacity=".12" />
+                <path d="M16 15c-3 1.6-6.4 1.4-9-.4M16 15c3 1.6 6.4 1.4 9-.4" />
+              </svg>
+            </span>
+            <span className="brand__mark">{lang === 'ar' ? <>قُ<span>طن</span></> : <>QUT<span>N</span></>}</span>
+            <span className="brand__latin">{lang === 'ar' ? 'قطن مصري · القاهرة' : 'EGYPTIAN COTTON'}</span>
           </Link>
           <nav className="nav">
             {links.map((l) => <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive && !l.to.includes('?') ? 'active' : '')}>{l.label}</NavLink>)}
@@ -72,11 +80,11 @@ export function Header() {
             >
               <button className="iconbtn" type="submit" aria-label={t('nav.search')}><Icon.Search /></button>
             </form>
-            <button className="langbtn" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'ع'}</button>
-            <Link to="/favourites" className="iconbtn" aria-label={t('nav.favourites')}>
+            <button className="langbtn desk-only" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'ع'}</button>
+            <Link to="/favourites" className="iconbtn desk-only" aria-label={t('nav.favourites')}>
               <Icon.Heart filled={favs.length > 0} />
             </Link>
-            <Link to="/account" className="iconbtn" aria-label={t('nav.account')}><Icon.User /></Link>
+            <Link to="/account" className="iconbtn desk-only" aria-label={t('nav.account')}><Icon.User /></Link>
             <Link to="/cart" className="iconbtn" aria-label={t('nav.cart')}>
               <Icon.Cart />
               {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
@@ -92,6 +100,11 @@ export function Header() {
               {links.map((l) => (
                 <Link key={l.to} to={l.to} style={{ display: 'block', padding: '11px 0', borderBottom: '1px solid var(--line)', fontSize: 14 }}>{l.label}</Link>
               ))}
+              <div style={{ display: 'flex', gap: 8, paddingTop: 12 }}>
+                <Link to="/favourites" className="chip">{t('nav.favourites')}</Link>
+                <Link to="/account" className="chip">{t('nav.account')}</Link>
+                <button className="chip" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'English' : 'العربية'}</button>
+              </div>
             </div>
           </div>
         )}
@@ -182,29 +195,28 @@ export function Footer() {
 }
 
 export function ProductCard({ p }: { p: Product }) {
-  const { t, name, material, badge, money, favs, toggleFav, add } = useStore()
+  const { t, name, money, favs, toggleFav, add } = useStore()
   const on = favs.includes(p.id)
-  const b = badge(p)
+  const off = p.compare_at ? Math.round((1 - p.price / p.compare_at) * 100) : 0
   return (
     <article className="pcard">
       <div className="pcard__media">
         <Link to={`/product/${p.slug}`} aria-label={name(p)}>
           <img src={imgSrc(p.image)} alt={name(p)} loading="lazy" />
         </Link>
-        {b && <span className={`badge ${p.compare_at ? 'badge--accent' : ''}`}>{b}</span>}
+        {off > 0 && <span className="badge">-{off}%</span>}
         <button className={`fav ${on ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label={on ? t('product.unfav') : t('product.fav')}>
           <Icon.Heart filled={on} />
         </button>
-        <button className="quick" onClick={() => add(p)}>{t('product.addToCart')}</button>
+        <button className="quick" onClick={() => add(p)} aria-label={t('product.addToCart')}><Icon.CartFill /></button>
       </div>
       <div className="pcard__body">
-        <p className="pcard__mat">{material(p)}</p>
         <h3 className="pcard__name"><Link to={`/product/${p.slug}`}>{name(p)}</Link></h3>
         <div className="pcard__row">
           <span className="price">{money(p.price)}</span>
           {p.compare_at ? <span className="was">{fmtNum(p.compare_at)}</span> : null}
-          <span className="rate"><Icon.Star />{p.rating.toFixed(1)}</span>
         </div>
+        <div className="pcard__rate"><Icon.Star />{p.rating.toFixed(1)} <span>({p.reviews})</span></div>
       </div>
     </article>
   )

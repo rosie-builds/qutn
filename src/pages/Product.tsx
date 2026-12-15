@@ -24,6 +24,7 @@ export default function ProductPage() {
   const on = favs.includes(p.id)
   const related = store ? relatedProducts(store, p, 3) : []
   const save = p.compare_at ? p.compare_at - p.price : 0
+  const off = p.compare_at ? Math.round((1 - p.price / p.compare_at) * 100) : 0
 
   return (
     <>
@@ -38,26 +39,26 @@ export default function ProductPage() {
         <div className="pdp">
           <div className="pdp__media">
             <img src={imgSrc(p.image)} alt={name(p)} />
-            <div className="pdp__strip">
-              <div>{t('product.material')}<b>{material(p)}</b></div>
-              <div>{t('product.size')}<b>{sizes.join(' · ')}</b></div>
-              <div>{t('product.qty')}<b>{p.stock} {t('product.inStock')}</b></div>
-            </div>
           </div>
-          <div>
-            <p className="label">{material(p)}</p>
-            <h1>{name(p)}</h1>
-            <p className="pdp__tag">{tagline(p)}</p>
+          <div className="pdp__sheet">
+            <div className="pdp__top">
+              <h1>{name(p)}</h1>
+              <button className={`pdp__fav ${on ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label={on ? t('product.unfav') : t('product.fav')}>
+                <Icon.Heart filled={on} />
+              </button>
+            </div>
             <div className="pdp__meta">
-              <span className="rate" style={{ margin: 0 }}><Icon.Star />{p.rating.toFixed(1)}</span>
-              <span>{p.reviews} {t('product.reviews')}</span>
-              {badge(p) && <span className="badge" style={{ position: 'static' }}>{badge(p)}</span>}
+              <span className="rate"><Icon.Star />{p.rating.toFixed(1)} ({p.reviews})</span>
+              {off > 0 && <span className="badge">-{off}%</span>}
+              {badge(p) && <span className="badge badge--soft">{badge(p)}</span>}
             </div>
             <div className="pdp__price">
               <span className="price">{money(p.price)}</span>
               {p.compare_at ? <span className="was">{fmtNum(p.compare_at)}</span> : null}
               {save > 0 && <span className="save">{t('product.save')} {money(save)}</span>}
             </div>
+            <p className="pdp__tag">{tagline(p)}</p>
+
             <div className="opt">
               <div className="opt__head"><span className="label">{t('product.color')}</span><span>{chosenColor}</span></div>
               <div className="swatches">
@@ -66,6 +67,7 @@ export default function ProductPage() {
                 ))}
               </div>
             </div>
+
             <div className="opt">
               <div className="opt__head"><span className="label">{t('product.size')}</span><span>{sizes.join(' · ')}</span></div>
               <div className="sizes">
@@ -74,24 +76,26 @@ export default function ProductPage() {
                 ))}
               </div>
             </div>
+
+            <div className="opt">
+              <div className="opt__head"><span className="label">{t('product.qty')}</span><span>{p.stock} {t('product.inStock')}</span></div>
+            </div>
+
             <div className="buy">
               <div className="stepper">
                 <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="-"><Icon.Minus /></button>
                 <span>{qty}</span>
                 <button onClick={() => setQty((q) => Math.min(10, q + 1))} aria-label="+"><Icon.Plus /></button>
               </div>
-              <button className="btn btn--accent" onClick={() => add(p, chosenSize, chosenColor, qty)}>{t('product.addToCart')}</button>
+              <button className="btn btn--primary" onClick={() => add(p, chosenSize, chosenColor, qty)}>{t('product.addToCart')}</button>
+              <button className="btn btn--teal" onClick={() => { add(p, chosenSize, chosenColor, qty); nav('/cart') }}>{t('product.buyNow')}</button>
             </div>
-            <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
-              <button className="btn btn--ghost btn--sm" style={{ flex: 1 }} onClick={() => { add(p, chosenSize, chosenColor, qty); nav('/cart') }}>{t('product.buyNow')}</button>
-              <button className="btn btn--ghost btn--sm" onClick={() => toggleFav(p.id)}>
-                <Icon.Heart filled={on} />{on ? t('product.unfav') : t('product.fav')}
-              </button>
-            </div>
+
             <div className="note">
               <Icon.Truck />
-              <span>{lang === 'ar' ? 'توصيل القاهرة والجيزة خلال 48 ساعة · شحن مجاني فوق 2,500 ج.م · إرجاع 14 يوم' : 'Cairo & Giza in 48 hours · free shipping over EGP 2,500 · 14-day returns'}</span>
+              <span>{lang === 'ar' ? 'شحن مجاني فوق 2,500 ج.م · القاهرة والجيزة في 48 ساعة' : 'Free shipping over EGP 2,500 · Cairo & Giza in 48h'}</span>
             </div>
+
             <div className="acc">
               <details open>
                 <summary>{t('product.material')}</summary>

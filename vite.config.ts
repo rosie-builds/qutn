@@ -19,8 +19,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F4F0E7',
-        theme_color: '#F4F0E7',
+        background_color: '#FDF6EF',
+        theme_color: '#FDF6EF',
         categories: ['shopping', 'lifestyle'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
