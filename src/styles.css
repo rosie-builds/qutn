@@ -462,6 +462,8 @@ html[dir="rtl"] .toast { transform: translateX(50%); }
   .sec { padding-block: 40px 0; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
   .pcard__name { font-size: 13px; }
+  .quick { transform: none; opacity: 1; height: 32px; font-size: 11.5px; inset-inline: 8px; inset-block-end: 8px; }
+  .pcard:hover .quick { transform: none; }
   .pcard__mat { font-size: 10px; }
   .cats { grid-template-columns: 1fr 1fr; }
   .cats a { border-bottom: 1px solid var(--line); }
