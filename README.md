@@ -11,21 +11,29 @@ catalogue, search, product pages, cart, checkout, orders, favourites and an acco
 
 ## Screenshots
 
+Captured from the live site with `scripts/screenshots.mjs`.
+
 | Home | Shop |
 | --- | --- |
-| ![home](docs/screens/home-desktop.png) | ![shop](docs/screens/shop-desktop.png) |
+| ![home](docs/screens/home-desktop.jpg) | ![shop](docs/screens/shop-desktop.jpg) |
 
 | Product | Cart |
 | --- | --- |
-| ![product](docs/screens/product-desktop.png) | ![cart](docs/screens/cart-desktop.png) |
+| ![product](docs/screens/product-desktop.jpg) | ![cart](docs/screens/cart-desktop.jpg) |
 
 | Checkout | Order |
 | --- | --- |
-| ![checkout](docs/screens/checkout-desktop.png) | ![order](docs/screens/order-success.png) |
+| ![checkout](docs/screens/checkout-desktop.jpg) | ![order](docs/screens/order-success.jpg) |
 
-| Home (mobile) | Product (mobile) |
+| Home (mobile) | Shop (mobile) |
 | --- | --- |
-| ![home mobile](docs/screens/home-mobile.png) | ![product mobile](docs/screens/product-mobile.png) |
+| ![home mobile](docs/screens/home-mobile.jpg) | ![shop mobile](docs/screens/shop-mobile.jpg) |
+
+| Product (mobile) | Cart (mobile) |
+| --- | --- |
+| ![product mobile](docs/screens/product-mobile.jpg) | ![cart mobile](docs/screens/cart-mobile.jpg) |
+
+Orders: ![orders](docs/screens/orders-desktop.jpg)
 
 ## Run
 
