@@ -1,0 +1,46 @@
+import puppeteer from 'puppeteer-core'
+const BASE = 'http://localhost:5199'
+const OUT = '/downloads/shots'
+const browser = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-color-profile=srgb'] })
+const page = await browser.newPage()
+page.on('pageerror', (e) => console.log('PAGE ERROR:', e.message))
+page.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE ERROR:', m.text()) })
+await page.setViewport({ width: 1440, height: 900 })
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+
+await page.goto(BASE + '/#/', { waitUntil: 'networkidle0' })
+await wait(700)
+// add two products to cart
+await page.evaluate(() => { const q = document.querySelectorAll('.pcard .quick'); q[0]?.click(); q[1]?.click() })
+await wait(500)
+await page.goto(BASE + '/#/checkout', { waitUntil: 'networkidle0' })
+await wait(800)
+const inputs = await page.$$('.form input')
+console.log('inputs found', inputs.length)
+await inputs[0].type('محمد حسن')
+await inputs[1].type('01001234567')
+await inputs[2].type('mo@example.com')
+await inputs[3].type('12 شارع التحرير، الدور الثالث')
+await wait(200)
+await page.screenshot({ path: `${OUT}/checkout-filled.png`, fullPage: false })
+await page.click('.co-side button[type="submit"]')
+await wait(1500)
+console.log('url after submit:', page.url())
+await page.evaluate(() => document.fonts.ready)
+await wait(600)
+await page.screenshot({ path: `${OUT}/order-success.png`, fullPage: true })
+await page.goto(BASE + '/#/orders', { waitUntil: 'networkidle0' })
+await wait(700)
+await page.screenshot({ path: `${OUT}/orders.png`, fullPage: false })
+await page.goto(BASE + '/#/search?q=' + encodeURIComponent('منشفة'), { waitUntil: 'networkidle0' })
+await wait(700)
+await page.screenshot({ path: `${OUT}/search.png`, fullPage: false })
+// PWA checks
+const sw = await page.evaluate(async () => {
+  const regs = await navigator.serviceWorker.getRegistrations()
+  return { count: regs.length, scopes: regs.map((r) => r.scope) }
+})
+console.log('service workers:', JSON.stringify(sw))
+const caches = await page.evaluate(() => caches.keys())
+console.log('caches:', JSON.stringify(caches))
+await browser.close()

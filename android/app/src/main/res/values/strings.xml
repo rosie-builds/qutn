@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">قُطن QUTN</string>
+    <string name="title_activity_main">قُطن QUTN</string>
+    <string name="package_name">com.rosiebuilds.qutn</string>
+    <string name="custom_url_scheme">com.rosiebuilds.qutn</string>
+</resources>
